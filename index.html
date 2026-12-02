@@ -787,7 +787,8 @@ let colunasVisiveis = {
         'nome_orgao_entidade_contratante': true, 'descricao_tipo_de_contrato': true,
         'situacao_contrato': true, 'data_assinatura_contrato': true,
         'data_inicio_vigencia_contrato': true, 'data_termino_vigencia_contrato': true,
-        'objeto_contrato': true, 'nome_empresarial_nome_fornecedor': true,
+        'objeto_contrato': true, 'cnpj_cpf_fornecedor_formatado': true,
+        'nome_empresarial_nome_fornecedor': true,
         'tipo_pessoa_fornecedor': true, 'procedimento_contratacao_grupo': true,
         'procedimento_contratacao_detalhamento_1': true,
         'procedimento_contratacao_especializacao': true, 'valor_total_atualizado': true,
@@ -1112,7 +1113,7 @@ function filtrarContratos() {
             if (fornecedorEstrangeiro === 'sim' && val !== 'sim') return false;
             if (fornecedorEstrangeiro === 'nao' && val === 'sim') return false;
         }
-        if (busca) return [c['numero_contrato'],c['numero_processo_formatado'],c['nome_orgao_entidade_contratante'],c['nome_empresarial_nome_fornecedor'],c['objeto_contrato']].some(x=>String(x||'').toLowerCase().includes(busca));
+        if (busca) return [c['numero_contrato'],c['numero_processo_formatado'],c['nome_orgao_entidade_contratante'],c['nome_empresarial_nome_fornecedor'],c['cnpj_cpf_fornecedor_formatado'],c['objeto_contrato']].some(x=>String(x||'').toLowerCase().includes(busca));
         return true;
     });
 }
@@ -1507,7 +1508,7 @@ function renderizarConsultaContrato() {
                         ['nome_orgao_entidade_contratante','Órgão'],['descricao_tipo_de_contrato','Tipo'],
                         ['situacao_contrato','Situação'],['data_assinatura_contrato','Data Assinatura'],
                         ['data_inicio_vigencia_contrato','Início Vigência'],['data_termino_vigencia_contrato','Fim Vigência'],
-                        ['objeto_contrato','Objeto'],['nome_empresarial_nome_fornecedor','Fornecedor'],
+                        ['objeto_contrato','Objeto'],['cnpj_cpf_fornecedor_formatado','CNPJ/CPF'],['nome_empresarial_nome_fornecedor','Fornecedor'],
                         ['tipo_pessoa_fornecedor','Tipo Pessoa'],['procedimento_contratacao_grupo','Proc. Grupo'],
                         ['procedimento_contratacao_detalhamento_1','Detalhamento'],['procedimento_contratacao_especializacao','Especialização'],
                         ['valor_total_atualizado','Valor'],['indicador_fornecedor_estrangeiro','Forn. Estrangeiro']
@@ -1566,6 +1567,7 @@ function atualizarTabelaContratos() {
         { id:'data_inicio_vigencia_contrato',         label:'Início Vig.' },
         { id:'data_termino_vigencia_contrato',        label:'Fim Vig.' },
         { id:'objeto_contrato',                       label:'Objeto' },
+        { id:'cnpj_cpf_fornecedor_formatado',         label:'CNPJ/CPF' },
         { id:'nome_empresarial_nome_fornecedor',      label:'Fornecedor' },
         { id:'tipo_pessoa_fornecedor',                label:'Tipo Pessoa' },
         { id:'procedimento_contratacao_grupo',        label:'Proc. Grupo' },
@@ -1611,6 +1613,8 @@ function atualizarTabelaContratos() {
                 val = badgeSituacao(c[col.id]);
             } else if (col.id === 'objeto_contrato') {
                 val = resumirTexto(c[col.id], 60);
+            } else if (col.id === 'cnpj_cpf_fornecedor_formatado') {
+                return `<td style="white-space:nowrap">${c[col.id]||'-'}</td>`;
             } else if (col.id.includes('data')) {
                 val = formatarData(c[col.id]);
             } else if (col.id.includes('valor')) {
@@ -2071,6 +2075,7 @@ window.verDetalhesContrato = function(numeroContrato) {
           <div class="info-section">
             <h6>Fornecedor</h6>
             <div class="info-row"><div class="info-label-modal">Nome/Razão Social</div><div class="info-value-modal">${v(c['nome_empresarial_nome_fornecedor'])}</div></div>
+            <div class="info-row"><div class="info-label-modal">CNPJ/CPF</div><div class="info-value-modal">${v(c['cnpj_cpf_fornecedor_formatado'])}</div></div>
             <div class="info-row"><div class="info-label-modal">Tipo Pessoa</div><div class="info-value-modal">${v(c['tipo_pessoa_fornecedor'])}</div></div>
           </div>
         </div>
@@ -2639,7 +2644,7 @@ window.baixarCSV = function(tipo, anoFiltro) {
 // 15. EXPORTAÇÕES
 // ============================================================
 window.exportarTabelaContratos = function() {
-    const cols=[{id:'numero_contrato',l:'Contrato'},{id:'numero_processo_formatado',l:'Processo'},{id:'nome_orgao_entidade_contratante',l:'Órgão'},{id:'descricao_tipo_de_contrato',l:'Tipo'},{id:'situacao_contrato',l:'Situação'},{id:'data_assinatura_contrato',l:'Assinatura'},{id:'data_inicio_vigencia_contrato',l:'Início Vig.'},{id:'data_termino_vigencia_contrato',l:'Fim Vig.'},{id:'objeto_contrato',l:'Objeto'},{id:'nome_empresarial_nome_fornecedor',l:'Fornecedor'},{id:'tipo_pessoa_fornecedor',l:'Tipo Pessoa'},{id:'valor_total_atualizado',l:'Valor'}].filter(c=>colunasVisiveis.contratos[c.id]);
+    const cols=[{id:'numero_contrato',l:'Contrato'},{id:'numero_processo_formatado',l:'Processo'},{id:'nome_orgao_entidade_contratante',l:'Órgão'},{id:'descricao_tipo_de_contrato',l:'Tipo'},{id:'situacao_contrato',l:'Situação'},{id:'data_assinatura_contrato',l:'Assinatura'},{id:'data_inicio_vigencia_contrato',l:'Início Vig.'},{id:'data_termino_vigencia_contrato',l:'Fim Vig.'},{id:'objeto_contrato',l:'Objeto'},{id:'cnpj_cpf_fornecedor_formatado',l:'CNPJ/CPF'},{id:'nome_empresarial_nome_fornecedor',l:'Fornecedor'},{id:'tipo_pessoa_fornecedor',l:'Tipo Pessoa'},{id:'valor_total_atualizado',l:'Valor'}].filter(c=>colunasVisiveis.contratos[c.id]);
     const cab = cols.map(c=>c.l).join(';');
     const dados = contratosFiltrados.slice(0,10000).map(c => cols.map(col => { let v2=c[col.id]||''; if(col.id.includes('data')) v2=formatarData(v2); if(v2&&String(v2).includes(';')) v2=`"${String(v2).replace(/"/g,'""')}"`; return v2; }).join(';'));
     const csv=[cab,...dados].join('\n'); const blob=new Blob(['\uFEFF'+csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='contratos.csv'; a.click();
@@ -2648,7 +2653,7 @@ window.exportarTabelaContratos = function() {
 window.exportarTabelaContratosPDF = function() {
     const { jsPDF } = window.jspdf; const doc = new jsPDF({orientation:'landscape'});
     doc.setFontSize(11); doc.text('Consulta de Contratos — Portal da Transparência MG', 14, 10);
-    const cols=[{id:'numero_contrato',l:'Contrato'},{id:'nome_orgao_entidade_contratante',l:'Órgão'},{id:'situacao_contrato',l:'Situação'},{id:'data_assinatura_contrato',l:'Assinatura'},{id:'nome_empresarial_nome_fornecedor',l:'Fornecedor'},{id:'valor_total_atualizado',l:'Valor'}].filter(c=>colunasVisiveis.contratos[c.id]);
+    const cols=[{id:'numero_contrato',l:'Contrato'},{id:'nome_orgao_entidade_contratante',l:'Órgão'},{id:'situacao_contrato',l:'Situação'},{id:'data_assinatura_contrato',l:'Assinatura'},{id:'cnpj_cpf_fornecedor_formatado',l:'CNPJ/CPF'},{id:'nome_empresarial_nome_fornecedor',l:'Fornecedor'},{id:'valor_total_atualizado',l:'Valor'}].filter(c=>colunasVisiveis.contratos[c.id]);
     const dados = contratosFiltrados.slice(0,100).map(c=>cols.map(col=>{ let v2=c[col.id]||'-'; if(col.id.includes('data')) v2=formatarData(v2); if(col.id.includes('valor')) v2=formatarMoeda(v2); if(col.id==='objeto_contrato') v2=resumirTexto(v2,30); if(typeof v2==='string'&&v2.length>25) v2=v2.substring(0,25)+'…'; return v2; }));
     doc.autoTable({ head:[cols.map(c=>c.l)], body:dados, startY:16, headStyles:{fillColor:[32,68,93]}, styles:{fontSize:8},
         didDrawPage:()=>{ doc.setFontSize(9); doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')}`, 14, doc.internal.pageSize.height-5); }
